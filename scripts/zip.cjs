@@ -1,0 +1,14 @@
+'use strict';
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs');
+const crypto=require('node:crypto');
+const {version}=require('../package.json');
+const name=`Kemi-Offline-${version}-win32-x64`;
+const folder=`release/${name}`;
+if(!fs.existsSync(folder+'/Kemi-Offline.exe')) throw new Error('Package the application first');
+const zip=`release/Kemi-Offline-${version}-Windows.zip`;
+execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',`Compress-Archive -LiteralPath '${folder}' -DestinationPath '${zip}' -Force`],{stdio:'inherit'});
+const bytes=fs.readFileSync(zip);
+const receipt={file:zip,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
+fs.writeFileSync('qa-output/package-receipt.json',JSON.stringify(receipt,null,2));
+console.log(receipt);

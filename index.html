@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Kemi Offline — Periodisk system</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="interface.css">
+<script defer src="data/elements.js"></script><script defer src="core.cjs"></script><script defer src="app.js"></script>
+<script defer src="data/compound-reference.js"></script><script defer src="compounds.cjs"></script><script defer src="reactions.cjs"></script><script defer src="tools-ui.js"></script>
+<script defer src="calculations.cjs"></script><script defer src="calculations-ui.js"></script>
+<script defer src="notation-ui.js"></script>
+
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><small>19</small>K</span><div><p>DIT DIGITALE KEMILAB</p><h1>Kemi Offline</h1></div></div>
+  <div class="header-controls">
+    <div class="offline"><span></span> Tilgængelig offline</div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" hidden>
+      <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0110.65 3.1a9 9 0 1010.25 10.25Z"/></svg>
+      <span>Mørk tilstand</span>
+    </button>
+  </div>
+</header>
+<main>
+<nav class="tool-nav" aria-label="Vælg kemiværktøj">
+<button type="button" data-panel="properties-panel" aria-controls="properties-panel" aria-pressed="true">Periodisk system</button>
+<button type="button" data-panel="compound-panel" aria-controls="compound-panel" aria-pressed="false">Forbindelser</button>
+<button type="button" data-panel="reaction-panel" aria-controls="reaction-panel" aria-pressed="false">Afstem reaktion</button>
+<button type="button" data-panel="calc-panel" aria-controls="calc-panel" aria-pressed="false">Beregninger</button>
+
+</nav>
+<div id="properties-panel">
+<section class="toolbar" aria-label="Visningsindstillinger">
+<label class="search-label">Find et grundstof<input id="search" type="search" placeholder="Navn, symbol eller atomnummer …" autocomplete="off"></label>
+<label>Farvelæg efter<select id="property"><option value="category">Grundstofgruppe</option><option value="mass">Atommasse · u</option><option value="electronegativity">Elektronegativitet · Pauling</option><option value="melt">Smeltepunkt</option><option value="boil">Kogepunkt</option><option value="density">Densitet · g/cm³</option><option value="ionization">1. ioniseringsenergi · kJ/mol</option><option value="affinity">Elektronaffinitet · kJ/mol</option><option value="radius">Kovalent radius · pm</option><option value="heat">Molær varmekapacitet · J/(mol·K)</option></select></label>
+<label>Temperaturenhed<select id="unit"><option value="C">°C</option><option value="K">K</option></select></label>
+<label><span>Tilstand ved <span id="temp-unit">°C</span></span><input id="temperature" type="number" value="20" min="-273.15" step="any"></label>
+<button id="reset" class="reset">Nulstil</button>
+</section>
+<div class="workspace">
+<section class="table-card" aria-label="Det periodiske system"><div class="table-heading"><div><h2>118 grundstoffer. Helt lokalt.</h2><p>Klik på et grundstof for at se dets egenskaber.</p></div><span id="count" role="status" aria-live="polite"></span></div>
+<div class="table-scroll"><div id="table" class="periodic-table"></div></div>
+<div id="scale" class="scale" aria-live="polite"></div>
+<div id="legend" class="legend" aria-label="Filtrer efter grundstofgruppe"></div>
+<p class="hint">Grupper: 1–18 øverst · perioder: 1–7 til venstre. Lanthanoider og actinoider vises separat. Klik igen på en aktiv gruppe for at fjerne filteret.</p>
+<p id="empty" hidden>Ingen grundstoffer matcher din søgning. Prøv et symbol eller atomnummer.</p>
+</section>
+<aside id="details" class="detail-card" aria-label="Grundstofdetaljer" aria-live="polite"></aside>
+</div>
+</div>
+<section id="compound-panel" class="tool-layout" aria-label="Forbindelser" hidden>
+<div class="table-card tool-card">
+<h2>Slå et stof eller en ion op</h2>
+<p id="formula-help">Søg efter navn, formel, grundstof eller ion med ladning. Store og små bogstaver betyder noget i formler: Co er ikke CO.</p>
+<form id="formula-form"><label>Navn, formel eller ion<input id="formula-input" maxlength="120" placeholder="Fx køkkensalt, Fe3+ eller SO4^2-" autocomplete="off" spellcheck="false" aria-describedby="formula-help"></label><button class="tool-action" type="submit">Slå op</button></form>
+<div class="examples" aria-label="Søgeeksempler"><span>Prøv:</span><button type="button" data-formula="CaCl">CaCl</button><button type="button" data-formula="FeCl">FeCl</button><button type="button" data-formula="kuldioxid">kuldioxid</button><button type="button" data-formula="jern(3+)chlorid">jern(3+)chlorid</button><button type="button" data-formula="SO4^2-">SO₄²⁻</button></div>
+<details class="notation" id="compound-notation"><summary>Indsæt hævede og sænkede tegn</summary><p class="notation-target hint"></p><div class="notation-keys"></div></details>
+<div id="formula-result" class="tool-result" aria-live="polite"></div>
+</div>
+<div class="table-card tool-card">
+<h2>Byg en ionforbindelse</h2><p>Vælg to ioner. Programmet finder det mindste forhold, der giver nettoladning 0.</p>
+<form id="ion-form"><label>Positiv ion (kation)<select id="cation"></select></label><label>Negativ ion (anion)<select id="anion"></select></label><button class="tool-action" type="submit">Sæt sammen</button></form>
+<div id="ion-result" class="tool-result" aria-live="polite"></div>
+<p class="hint">Viser ladningsbalance, ikke om et vilkårligt ionpar kan fremstilles eller er stabilt.</p>
+</div>
+</section>
+<section id="reaction-panel" class="table-card tool-card reaction-card" aria-label="Afstem reaktion" hidden>
+<h2>Afstem et reaktionsskema</h2><p>Skriv kun stofferne før pilen for at få et forslag, eller skriv hele skemaet for at afstemme det.</p>
+<form id="reaction-form"><label>Reaktanter eller helt skema<input id="reaction-input" maxlength="500" placeholder="Fx CaCl + HNO" autocomplete="off" spellcheck="false"></label><button class="tool-action" type="submit">Afstem</button></form>
+<div class="examples" aria-label="Reaktionseksempler"><span>Prøv:</span><button type="button" data-reaction="CaCl + HNO">CaCl + HNO</button><button type="button" data-reaction="H2 + O2">Vand</button><button type="button" data-reaction="Ca(OH)2 + HCl">Neutralisation</button></div>
+<details class="notation" id="reaction-notation"><summary>Indsæt indeks, tilstand eller pil</summary><p class="notation-target hint"></p><div class="notation-keys"></div></details>
+<div id="reaction-result" class="tool-result" aria-live="polite"></div>
+<p class="hint">Forslag dækker kun udvalgte skoleeksempler. Når du skriver hele skemaet, ændres kun tallene foran formlerne, ikke indeks.</p>
+</section>
+<section id="calc-panel" class="table-card tool-card reaction-card" aria-label="Beregninger" hidden>
+<h2>Kemiberegninger trin for trin</h2>
+<p>Vælg det, du skal finde. Talfelterne læser fx 0,025, 2,5e-2 eller 2,5 × 10⁻². Vælg enhed separat.</p>
+<form id="calc-form">
+<label>Jeg vil finde<select id="calc-mode"></select></label>
+<label data-calc-field="formula">Kemisk formel<input id="calc-formula" maxlength="120" placeholder="Fx Ca(NO3)2" spellcheck="false" autocomplete="off"></label>
+<label data-calc-field="mass" hidden>Masse m (g)<input id="calc-mass" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="amount" hidden>Stofmængde n (mol)<input id="calc-amount" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="concentration" hidden>Koncentration c (mol/L)<input id="calc-concentration" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="volume" hidden>Opløsningens volumen V<input id="calc-volume" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="volume" hidden>Volumenenhed<select id="calc-volume-unit"><option>mL</option><option>L</option></select></label>
+<label data-calc-field="c1" hidden>Startkoncentration c₁ (mol/L)<input id="calc-c1" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="c2" hidden>Slutkoncentration c₂ (mol/L)<input id="calc-c2" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="v1" hidden>Volumen af stamopløsning V₁<input id="calc-v1" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="v1Unit" hidden>Enhed for V₁<select id="calc-v1Unit"><option>mL</option><option>L</option></select></label>
+<label data-calc-field="v2" hidden>Færdigt volumen V₂<input id="calc-v2" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="v2Unit" hidden>Enhed for V₂<select id="calc-v2Unit"><option>mL</option><option>L</option></select></label>
+<label data-calc-field="outputUnit" hidden>Vis resultat i<select id="calc-outputUnit"><option>mL</option><option>L</option></select></label>
+<label data-calc-field="knownCoef" hidden>Koefficient for kendt stof (A)<input id="calc-knownCoef" maxlength="16" inputmode="numeric" autocomplete="off"></label>
+<label data-calc-field="amountB" hidden>Stofmængde for B (mol)<input id="calc-amountB" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="targetCoef" hidden>Koefficient for målstof (B)<input id="calc-targetCoef" maxlength="16" inputmode="numeric" autocomplete="off"></label>
+<label data-calc-field="actual" hidden>Praktisk udbytte (g)<input id="calc-actual" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="theoretical" hidden>Teoretisk udbytte (g)<input id="calc-theoretical" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="part" hidden>Stoffets masse (g)<input id="calc-part" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="total" hidden>Blandingens samlede masse (g)<input id="calc-total" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="sampleVolume" hidden>Prøvens volumen (mL)<input id="calc-sampleVolume" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="density" hidden>Densitet ρ (g/mL)<input id="calc-density" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<button type="submit" class="tool-action">Beregn</button>
+</form>
+<p id="calc-hint" class="hint"></p>
+<details class="notation" id="calc-notation"><summary>Indsæt atomindeks eller 10-potens</summary><p class="notation-target hint" aria-live="polite"></p><div class="notation-keys"></div></details>
+<div id="calc-result" class="tool-result" aria-live="polite"></div>
+</section>
+
+<details class="notes"><summary>Om data, enheder og eksamensbrug</summary><div>
+<p>Et selvstændigt program inspireret af Ptables egenskabsvisning — ikke en officiel Ptable-app. Ingen onlinefunktioner, AI eller chat. Forbindelsesopslaget dækker et begrænset udvalg af almindelige ioner og molekyler; ingen isotopdatabase.</p>
+<p><strong>— betyder manglende data, ikke nul.</strong> Værdier for tunge/syntetiske grundstoffer kan være beregnede; især Z ≥ 104 markeres som teoretiske. Atommasse for radioaktive grundstoffer kan være et repræsentativt isotopmassetal, ikke en standardatomvægt. Sidste decimal kan afvige fra din lærebog.</p>
+<p>Tilstand er kun et skøn ud fra smelte-/kogepunkt ved normalt tryk. Helium størkner ikke ved normalt tryk. Carbon og arsen sublimerer. Fosforværdier gælder hvidt fosfor. Densitet er en kildeværdi, ikke temperaturkorrigeret; gasser er angivet ved 0 °C og 1 atm.</p>
+<p>Elektronaffinitet følger kildens fortegn: positiv værdi for energi frigivet ved elektronoptagelse (energi til at fjerne elektronen fra anionen). Kovalente radier kan afhænge af bindingen; her vises første enkeltbindingsværdi.</p>
+<p>Bundlet faktadatasæt: Bowserinator / Periodic-Table-JSON. Atommasser følger de viste værdier på ptable.com/#Properties, aflæst 1. december 2026; dette undgår sammenkædede usikkerhedscifre i JSON-kilden. Kildens README giver tilladelse til brug i projekter. Kilder og forbehold findes også i README.md. Kildeadresse: <code>https://github.com/Bowserinator/Periodic-Table-JSON</code>. Der hentes intet fra nettet.</p>
+<p><strong>Få dette konkrete program godkendt af din lærer/skole før eksamen.</strong> Offline betyder ikke automatisk tilladt. Afprøv det med Wi-Fi slået fra før eksamensdagen.</p>
+</div></details>
+<footer><span>KEMI OFFLINE · v1.12.0</span><span>Lokale filer · ingen login · ingen netværksressourcer</span></footer>
+</main></body></html>
