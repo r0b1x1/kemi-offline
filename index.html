@@ -8,8 +8,10 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="interface.css">
 <script defer src="data/elements.js"></script><script defer src="core.cjs"></script><script defer src="app.js"></script>
+<script defer src="clipboard-ui.js"></script>
 <script defer src="data/compound-reference.js"></script><script defer src="compounds.cjs"></script><script defer src="reactions.cjs"></script><script defer src="tools-ui.js"></script>
-<script defer src="calculations.cjs"></script><script defer src="calculations-ui.js"></script>
+<script defer src="calculations.cjs"></script><script defer src="method-search.cjs"></script><script defer src="calculations-ui.js"></script>
+<script defer src="data/study-reference.js"></script><script defer src="data/exam-reference.js"></script><script defer src="topic-ui.js"></script>
 <script defer src="notation-ui.js"></script>
 
 </head>
@@ -66,23 +68,59 @@
 <div id="ion-result" class="tool-result" aria-live="polite"></div>
 <p class="hint">Viser ladningsbalance, ikke om et vilkårligt ionpar kan fremstilles eller er stabilt.</p>
 </div>
+<div class="table-card tool-card" style="grid-column:1/-1">
+<details class="notation" id="topic-finder">
+<summary>Slå et kemiemne op</summary>
+<label for="topic-query">Søg i emneopslaget</label>
+<input id="topic-query" type="search" maxlength="120" autocomplete="off" placeholder="Fx polaritet eller oxidationstal">
+<p id="topic-status" class="hint" role="status" aria-atomic="true"></p>
+<div id="topic-results"></div>
+</details>
+</div>
 </section>
 <section id="reaction-panel" class="table-card tool-card reaction-card" aria-label="Afstem reaktion" hidden>
-<h2>Afstem et reaktionsskema</h2><p>Skriv kun stofferne før pilen for at få et forslag, eller skriv hele skemaet for at afstemme det.</p>
-<form id="reaction-form"><label>Reaktanter eller helt skema<input id="reaction-input" maxlength="500" placeholder="Fx CaCl + HNO" autocomplete="off" spellcheck="false"></label><button class="tool-action" type="submit">Afstem</button></form>
-<div class="examples" aria-label="Reaktionseksempler"><span>Prøv:</span><button type="button" data-reaction="CaCl + HNO">CaCl + HNO</button><button type="button" data-reaction="H2 + O2">Vand</button><button type="button" data-reaction="Ca(OH)2 + HCl">Neutralisation</button></div>
-<details class="notation" id="reaction-notation"><summary>Indsæt indeks, tilstand eller pil</summary><p class="notation-target hint"></p><div class="notation-keys"></div></details>
+<h2>Afstem et reaktionsskema</h2>
+<form id="reaction-form">
+<label class="reaction-mode-field">Type af afstemning<select id="reaction-mode" aria-describedby="reaction-mode-help"><option value="manual">Helt skema / produktforslag</option><option value="redox-acid">Helt redoxskema · sur opløsning</option><option value="redox-base">Helt redoxskema · basisk opløsning</option><option value="redox-neutral">Helt redoxskema · neutral ved start</option><option value="acid">Halvreaktion · sur opløsning</option><option value="base">Halvreaktion · basisk opløsning</option></select></label>
+<label class="reaction-entry">Reaktionsskema<input id="reaction-input" maxlength="500" placeholder="Fx H2 + O2 -> H2O" autocomplete="off" spellcheck="false" aria-describedby="reaction-help reaction-mode-help"></label>
+<button class="tool-action" type="submit">Afstem</button>
+<div class="reaction-guide">
+  <p id="reaction-help">Skriv hele skemaet med en pil (→ eller -&gt;). Skriv kun reaktanterne, hvis du vil prøve et produktforslag.</p>
+  <p id="reaction-mode-help">Skriv ioner som Fe^3+ eller Fe³⁺, og elektroner som e- eller e⁻. Sæt mellemrum omkring + mellem stoffer.</p>
+</div>
+</form>
+<div class="reaction-examples">
+<div class="examples" aria-label="Reaktionseksempler"><span>Prøv:</span><button type="button" data-reaction="H2 + O2 -> H2O">Helt skema</button><button type="button" data-reaction="H2 + O2">Vand</button><button type="button" data-reaction="Ca(OH)2 + HCl">Neutralisation</button></div>
+<div class="examples" aria-label="Eksempler med ioner"><span>Ioner:</span><button type="button" data-reaction="Ag^+ + Cl^- -> AgCl(s)">Ionisk skema</button><button type="button" data-mode="acid" data-reaction="MnO4^- -> Mn^2+">Sur halvreaktion</button><button type="button" data-mode="base" data-reaction="MnO4^- -> MnO2">Basisk halvreaktion</button></div>
+</div>
+<details class="notation" id="reaction-notation"><summary>Indsæt kemiske tegn</summary><p class="notation-target hint"></p><div class="notation-keys"></div></details>
 <div id="reaction-result" class="tool-result" aria-live="polite"></div>
-<p class="hint">Forslag dækker kun udvalgte skoleeksempler. Når du skriver hele skemaet, ændres kun tallene foran formlerne, ikke indeks.</p>
+<p class="hint" id="reaction-suggestion-note">Produktforslag dækker kun udvalgte skoleeksempler.</p>
 </section>
 <section id="calc-panel" class="table-card tool-card reaction-card" aria-label="Beregninger" hidden>
 <h2>Kemiberegninger trin for trin</h2>
 <p>Vælg det, du skal finde. Talfelterne læser fx 0,025, 2,5e-2 eller 2,5 × 10⁻². Vælg enhed separat.</p>
+<details class="notation" id="method-finder">
+  <summary>Find en regnemetode</summary>
+  <label for="method-query">Søg efter en regnemetode</label>
+  <input id="method-query" type="search" maxlength="120" autocomplete="off" placeholder="Fx fortynde eller mol pr liter" aria-describedby="method-help">
+  <p id="method-help" class="hint">Brug korte nøgleord. Vælg en metode for at åbne dens beregner.</p>
+  <p id="method-status" class="hint" role="status" aria-atomic="true"></p>
+  <ul id="method-results" class="method-results"></ul>
+</details>
 <form id="calc-form">
 <label>Jeg vil finde<select id="calc-mode"></select></label>
 <label data-calc-field="formula">Kemisk formel<input id="calc-formula" maxlength="120" placeholder="Fx Ca(NO3)2" spellcheck="false" autocomplete="off"></label>
+
 <label data-calc-field="mass" hidden>Masse m (g)<input id="calc-mass" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="airVolume" hidden>Luftvolumen (m³)<input id="calc-airVolume" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="airLimit" hidden>Grænse til sammenligning (mg/m³, valgfri)<input id="calc-airLimit" maxlength="40" inputmode="decimal" autocomplete="off"></label>
 <label data-calc-field="amount" hidden>Stofmængde n (mol)<input id="calc-amount" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="gasP" hidden>Absolut tryk p<input id="calc-gasP" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="gasP" hidden>Trykenhed<select id="calc-gasP-unit"><option>kPa</option><option>bar</option></select></label>
+<label data-calc-field="gasV" hidden>Gasvolumen V (L)<input id="calc-gasV" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="gasT" hidden>Temperatur T<input id="calc-gasT" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="gasT" hidden>Temperaturenhed<select id="calc-gasT-unit"><option>K</option><option>°C</option></select></label>
 <label data-calc-field="concentration" hidden>Koncentration c (mol/L)<input id="calc-concentration" maxlength="40" inputmode="decimal" autocomplete="off"></label>
 <label data-calc-field="volume" hidden>Opløsningens volumen V<input id="calc-volume" maxlength="40" inputmode="decimal" autocomplete="off"></label>
 <label data-calc-field="volume" hidden>Volumenenhed<select id="calc-volume-unit"><option>mL</option><option>L</option></select></label>
@@ -102,6 +140,16 @@
 <label data-calc-field="total" hidden>Blandingens samlede masse (g)<input id="calc-total" maxlength="40" inputmode="decimal" autocomplete="off"></label>
 <label data-calc-field="sampleVolume" hidden>Prøvens volumen (mL)<input id="calc-sampleVolume" maxlength="40" inputmode="decimal" autocomplete="off"></label>
 <label data-calc-field="density" hidden>Densitet ρ (g/mL)<input id="calc-density" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="hydronium" hidden>Aktuel [H₃O⁺] (mol/L)<input id="calc-hydronium" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="hydroxide" hidden>Aktuel [OH⁻] (mol/L)<input id="calc-hydroxide" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="ph" hidden>pH (uden enhed)<input id="calc-ph" maxlength="40" autocomplete="off"></label>
+<label data-calc-field="titrantC" hidden>Titrantens koncentration (mol/L)<input id="calc-titrantC" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="titrantV" hidden>Titrantens forbrug ved ækvivalens<input id="calc-titrantV" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="titrantUnit" hidden>Enhed for titrantens volumen<select id="calc-titrantUnit"><option>mL</option><option>L</option></select></label>
+<label data-calc-field="titrantCoef" hidden>Titrantens koefficient<input id="calc-titrantCoef" maxlength="16" inputmode="numeric" autocomplete="off"></label>
+<label data-calc-field="analyteV" hidden>Prøvens volumen før tilsætning<input id="calc-analyteV" maxlength="40" inputmode="decimal" autocomplete="off"></label>
+<label data-calc-field="analyteUnit" hidden>Enhed for prøvens volumen<select id="calc-analyteUnit"><option>mL</option><option>L</option></select></label>
+<label data-calc-field="analyteCoef" hidden>Prøvestoffets koefficient<input id="calc-analyteCoef" maxlength="16" inputmode="numeric" autocomplete="off"></label>
 <button type="submit" class="tool-action">Beregn</button>
 </form>
 <p id="calc-hint" class="hint"></p>
@@ -117,5 +165,5 @@
 <p>Bundlet faktadatasæt: Bowserinator / Periodic-Table-JSON. Atommasser følger de viste værdier på ptable.com/#Properties, aflæst 1. december 2026; dette undgår sammenkædede usikkerhedscifre i JSON-kilden. Kildens README giver tilladelse til brug i projekter. Kilder og forbehold findes også i README.md. Kildeadresse: <code>https://github.com/Bowserinator/Periodic-Table-JSON</code>. Der hentes intet fra nettet.</p>
 <p><strong>Få dette konkrete program godkendt af din lærer/skole før eksamen.</strong> Offline betyder ikke automatisk tilladt. Afprøv det med Wi-Fi slået fra før eksamensdagen.</p>
 </div></details>
-<footer><span>KEMI OFFLINE · v1.12.0</span><span>Lokale filer · ingen login · ingen netværksressourcer</span></footer>
+<footer><span>KEMI OFFLINE</span><span>Lokale filer · ingen login · ingen netværksressourcer</span></footer>
 </main></body></html>

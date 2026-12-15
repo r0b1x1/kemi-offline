@@ -37,3 +37,15 @@ test('afviser tomme, negative og tvetydige tal samt ugyldige kemiske formler',()
  assert.throws(()=>solve('molar-mass',{formula:'Xx2'}),/Ukendt grundstofsymbol/);
  assert.throws(()=>solve('molar-mass',{formula:'2H2O'}),/uden ionladning eller koefficient/);
 });
+
+test('molarmasse tæller krystalvand med og adskiller tilstandsangivelsen fra formlen',()=>{
+ const {solve}=calculations();
+ for(const dot of ['·','.','•','-']){
+  const result=solve('molar-mass',{formula:`CuSO₄ ${dot} 5H₂O`});
+  assert.ok(Math.abs(result.value-249.677)<0.02);
+  assert.match(result.steps.join('\n'),/CuSO₄·5H₂O/);
+ }
+ assert.equal(solve('molar-mass',{formula:'HCl(aq)'}).value,solve('molar-mass',{formula:'HCl'}).value);
+ assert.match(solve('molar-mass',{formula:'HCl(aq)'}).steps.join('\n'),/ikke hele opløsningen/);
+ for(const formula of ['CuSO4·0H2O','CuSO4·5NaCl','Fe³⁺','SO4^2-']) assert.throws(()=>solve('molar-mass',{formula}));
+});

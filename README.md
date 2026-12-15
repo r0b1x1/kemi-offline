@@ -2,14 +2,14 @@
 
 Et dansk hjælpeværktøj til dine egne kemiopgaver. Slå grundstoffer og forbindelser op, afstem reaktionsskemaer og få kemiberegninger med mellemregninger. Windows-appen virker uden internet, konto eller server.
 
-[Windows-download via Releases](https://github.com/r0b1x1/kemi-offline/releases) · [Brugervejledning](docs/BRUGERVEJLEDNING.md) · [Versionshistorik](CHANGELOG.md)
+[Windows-download via Releases](https://github.com/r0b1x1/kemi-offline/releases) · [Brugervejledning](docs/BRUGERVEJLEDNING.md) · [Pensumdækning](docs/PENSUMDAEKNING.md) · [Versionshistorik](CHANGELOG.md)
 
 ![Kemi Offline med det periodiske system i mørk tilstand og jern valgt](docs/images/periodisk-system.png)
 
 ## Start på Windows
 
-1. Hent `Kemi-Offline-1.12.0-Windows.zip` under [Releases](https://github.com/r0b1x1/kemi-offline/releases).
-2. Højreklik og vælg **Udpak alle**. Åbn den udpakkede mappe `Kemi-Offline-1.12.0-win32-x64` og start `Kemi-Offline.exe`.
+1. Hent `Kemi-Offline-1.15.0-Windows.zip` under [Releases](https://github.com/r0b1x1/kemi-offline/releases).
+2. Højreklik og vælg **Udpak alle**. Åbn den udpakkede mappe `Kemi-Offline-1.15.0-win32-x64` og start `Kemi-Offline.exe`.
 3. Behold hele mappen samlet. Du skal ikke flytte `.exe`-filen alene. Du behøver hverken installere Node.js eller være online for at køre appen.
 
 Hvis du allerede har bygget appen i projektmappen, kan du fortsat åbne den med `Start Kemi Offline.cmd`. Fra kildekoden kan du også åbne `index.html` direkte med de lokale filer samlet. Det er kun desktop-appen, der håndhæver blokering af udgående netværksanmodninger.
@@ -23,7 +23,7 @@ Hvis du allerede har bygget appen i projektmappen, kan du fortsat åbne den med 
 | Afstem reaktion | Find heltalskoefficienter og se atomtallene før og efter afstemning. |
 | Beregninger | Se formler, enheder og mellemregninger, og kopiér resultatet til dine noter. |
 
-**Nyt i 1.12.0:** Vælg **Molarmasse**, skriv `H₂O`, og vælg **Beregn → Kopiér mellemregning**. Når du indsætter teksten i dine noter, står formel, regnetrin, kilde og resultatet **18,015 g/mol** samlet. Appen gemmer ikke en beregningshistorik og indeholder ikke øvelser eller facit.
+**Nyt i 1.15.0:** Partikelantal, elektronskaller for udvalgte ioner og beregning med opgivet molarmasse. Under **Forbindelser** findes bl.a. spændingsrækken og metodehjælp til empiriske formler. Se [eksamensdækningen](docs/EKSAMENSDAEKNING.md) for værktøjsvalg og grænser. Vælg **Beregn → Kopiér mellemregning** for at få formel, regnetrin, kilde og resultat i dine noter. Appen gemmer ikke en beregningshistorik og indeholder ikke øvelser eller facit.
 
 **Før eksamen:** Få skolen til at godkende programmet. Offlinefunktion er ikke i sig selv en tilladelse. Appen er ikke digitalt signeret og kan udløse en Windows-advarsel.
 

@@ -39,3 +39,10 @@ test('ion compound naming supports charges and only marks curated substances as 
  assert.deepEqual(C.lookup('jern(4+)chlorid'),[]);
  assert.deepEqual(C.lookup('bare et navn'),[]);
 });
+
+test('exam ions can be looked up and combined in the ion builder',()=>{
+ assert.equal(C.lookup('Ni²⁺')[0]?.charge,2);
+ assert.equal(C.lookup('thiosulfat')[0]?.formula,'S2O3');
+ assert.equal(C.combine('Ni2','S2O3').formula,'NiS2O3');
+ assert.equal(C.combine('Na','HPO4').formula,'Na2HPO4');
+});

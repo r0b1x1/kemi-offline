@@ -4,7 +4,7 @@
  const raised=[...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'];
  const charge={label:'Ionladning',values:raised};
  const power={label:'10-potens',values:[' × 10',...raised]};
- const phase={label:'Tilstand og reaktionspil',values:['(ₛ)','(ₗ)','(ᵍ)','(aq)',' → ']};
+ const phase={label:'Tilstand og reaktionspil',values:['(ₛ)','(ₗ)','(ᵍ)','(aq)',' → ',' ⇌ ']};
  const byId=id=>document.getElementById(id);
  function palette(id,formId,groupsFor){
   const details=byId(id),form=byId(formId);
@@ -47,6 +47,6 @@
   update();
  }
  palette('compound-notation','formula-form',()=>[lower,charge]);
- palette('reaction-notation','reaction-form',()=>[lower,phase]);
+ palette('reaction-notation','reaction-form',()=>[lower,charge,{label:'Elektron',values:['e⁻']},phase]);
  palette('calc-notation','calc-form',el=>el.id==='calc-formula'?[lower]:el.inputMode==='decimal'?[power]:[]);
 })();

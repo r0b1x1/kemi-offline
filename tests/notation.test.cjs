@@ -34,5 +34,5 @@ test('lowered phase letters are read only as whole parenthesized phase markers',
  assert.equal(R.balance('H₂(g) + O₂(g) → H₂O(ₛ)').equation,'2 H₂(g) + O₂(g) → 2 H₂O(s)');
  assert.equal(R.solve('H₂(g) + O₂(g)').balanced.equation.includes('H₂(g)'),true);
  assert.throws(()=>R.balance('H₂ + O₂ → H₂Oₗ'));
- assert.throws(()=>R.balance('Fe³⁺ + Cl⁻ → FeCl₃'),/Ionladninger/);
+ assert.equal(R.balance('Fe³⁺ + Cl⁻ → FeCl₃').equation,'Fe³⁺ + 3 Cl⁻ → FeCl₃');
 });

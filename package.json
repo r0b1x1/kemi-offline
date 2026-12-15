@@ -1,6 +1,6 @@
 {
   "name": "kemi-offline",
-  "version": "1.12.0",
+  "version": "1.15.0",
   "private": true,
   "description": "Periodisk system og kemiværktøjer til offline brug",
   "main": "main.cjs",

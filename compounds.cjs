@@ -45,15 +45,30 @@
   if(pos!==s.length) throw new Error('Der er en slutparentes uden en startparentes.');
   return atoms;
  }
+ function readNeutral(input){
+  const text=normalize(input);
+  if(text.length>120) throw new Error('Skriv en formel på højst 120 tegn.');
+  const match=text.match(/\s*\((aq|s|l|g)\)$/);
+  const state=match?.[1];
+  const substance=match?text.slice(0,match.index):text;
+  const hydrate=substance.match(/^(.+?)\s*[·.•-]\s*([1-9]\d{0,2})?H2O$/u);
+  const atoms=parse(hydrate?hydrate[1]:substance);
+  const waters=hydrate?Number(hydrate[2]||1):0;
+  if(waters){
+   atoms.H=(atoms.H||0)+2*waters;
+   atoms.O=(atoms.O||0)+waters;
+  }
+  return {atoms,waters,state,formula:hydrate?`${hydrate[1].trim()}·${hydrate[2]||''}H2O`:substance};
+ }
  const entries=rows=>rows.map(([id,symbol,name,charge,group=false])=>({id,symbol,name,charge,group}));
  const cations=entries([
   ['Li','Li','lithium',1],['Na','Na','natrium',1],['K','K','kalium',1],['Ag','Ag','sølv',1],['NH4','NH4','ammonium',1,true],
   ['Mg','Mg','magnesium',2],['Ca','Ca','calcium',2],['Sr','Sr','strontium',2],['Ba','Ba','barium',2],['Zn','Zn','zink',2],
-  ['Al','Al','aluminium',3],['Fe2','Fe','jern(II)',2],['Fe3','Fe','jern(III)',3],['Cu1','Cu','kobber(I)',1],['Cu2','Cu','kobber(II)',2],['Pb2','Pb','bly(II)',2]
+  ['Al','Al','aluminium',3],['Fe2','Fe','jern(II)',2],['Fe3','Fe','jern(III)',3],['Cu1','Cu','kobber(I)',1],['Cu2','Cu','kobber(II)',2],['Pb2','Pb','bly(II)',2],['Ni2','Ni','nikkel(II)',2]
  ]);
  const anions=entries([
   ['F','F','fluorid',-1],['Cl','Cl','chlorid',-1],['Br','Br','bromid',-1],['I','I','iodid',-1],['O','O','oxid',-2],['S','S','sulfid',-2],['N','N','nitrid',-3],
-  ['OH','OH','hydroxid',-1,true],['NO3','NO3','nitrat',-1,true],['NO2','NO2','nitrit',-1,true],['SO4','SO4','sulfat',-2,true],['SO3','SO3','sulfit',-2,true],['CO3','CO3','carbonat',-2,true],['HCO3','HCO3','hydrogencarbonat',-1,true],['PO4','PO4','phosphat',-3,true]
+  ['OH','OH','hydroxid',-1,true],['NO3','NO3','nitrat',-1,true],['NO2','NO2','nitrit',-1,true],['SO4','SO4','sulfat',-2,true],['SO3','SO3','sulfit',-2,true],['CO3','CO3','carbonat',-2,true],['HCO3','HCO3','hydrogencarbonat',-1,true],['PO4','PO4','phosphat',-3,true],['HPO4','HPO4','hydrogenphosphat',-2,true],['S2O3','S2O3','thiosulfat',-2,true]
  ]);
  function combine(positive,negative){
   const a=cations.find(i=>i.id===positive),b=anions.find(i=>i.id===negative);
@@ -161,6 +176,6 @@
   }
   return formulas.get(formula)||names.get(nameKey(raw))||[];
  }
- const api={parse,inspect,combine,cations,anions,normalize,pretty,raised,unraise,gcd,lookup,formulaLabel,ionLabel};
+ const api={parse,readNeutral,inspect,combine,cations,anions,normalize,pretty,raised,unraise,gcd,lookup,formulaLabel,ionLabel};
  if(node) module.exports=api; else root.Compounds=api;
 })(globalThis);

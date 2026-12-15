@@ -4,27 +4,28 @@
  const byId=id=>document.getElementById(id);
  const form=byId('calc-form'), mode=byId('calc-mode'), result=byId('calc-result');
  const hint=byId('calc-hint'), volumeUnit=byId('calc-volume-unit');
- const fields=Array.from(form.querySelectorAll('[data-calc-field]'));
  const element=(tag,text,className='')=>Object.assign(document.createElement(tag),{textContent:text,className});
- async function copyText(text){
-  if(navigator.clipboard?.writeText){
-   try{await navigator.clipboard.writeText(text);return;}catch{/* Try local clipboard fallback. */}
-  }
-  const focused=document.activeElement;
-  const copyField=document.createElement('textarea');
-  copyField.value=text;
-  copyField.readOnly=true;
-  copyField.tabIndex=-1;
-  Object.assign(copyField.style,{position:'fixed',left:'-9999px',top:'0'});
-  document.body.append(copyField);
-  try{
-   copyField.select();
-   if(!document.execCommand('copy')) throw new Error('Clipboard unavailable');
-  }finally{
-   copyField.remove();
-   focused?.focus({preventScroll:true});
-  }
+ const submit=form.querySelector('button[type="submit"]');
+ for(const [key,label,placeholder,maxLength,inputMode='text'] of [
+  ['isotopeMasses','Isotopmasser (u)','Fx 10,01; 11,01',512],
+  ['isotopePercents','Andele af atomerne (%)','Fx 20; 80',512],
+  ['atomicNumber','Atomnummer Z','Fx 17',3,'numeric'],
+  ['massNumber','Massetal A','Fx 37',16,'numeric'],
+  ['charge','Ladningstal q (valgfrit)','0',17],
+  ['element','Grundstofsymbol','Fx O',8],
+  ['ionCount','Antal af den valgte ion pr. formelenhed','Fx 2',16,'numeric'],
+  ['particles','Antal partikler N','Fx 3,01107038e23',64],
+  ['molarMass','Opgivet molarmasse M (g/mol)','Fx 40,0',64,'decimal']
+ ]){
+  const field=element('label',label);
+  field.dataset.calcField=key;
+  field.append(Object.assign(document.createElement('input'),{
+   id:`calc-${key}`,placeholder,maxLength,inputMode,autocomplete:'off',spellcheck:false
+  }));
+  submit.before(field);
  }
+ const fields=Array.from(form.querySelectorAll('[data-calc-field]'));
+
  for(const [key,{label}] of Object.entries(modes)) mode.add(new Option(label,key));
  mode.value='molar-mass';
  function sync(){
@@ -41,6 +42,28 @@
   result.replaceChildren();
  }
  mode.addEventListener('change',sync);
+ const finder=byId('method-finder'), query=byId('method-query'), matches=byId('method-results');
+ function renderMethods(){
+  const methods=window.KemiMethodSearch.findMethods(modes,query.value);
+  byId('method-status').textContent=methods.length
+   ?`${methods.length} ${methods.length===1?'metode':'metoder'}`
+   :'Ingen metoder matcher. Prøv færre ord, eller ryd feltet for at se alle metoder.';
+  matches.replaceChildren(...methods.map(({key,label,law})=>{
+   const row=document.createElement('li');
+   const button=element('button',label,'tool-action');
+   button.type='button';
+   button.addEventListener('click',()=>{
+    mode.value=key;
+    mode.dispatchEvent(new Event('change',{bubbles:true}));
+    finder.open=false;
+    fields.find(field=>!field.hidden)?.firstElementChild.focus();
+   });
+   row.append(button,element('p',law,'hint'));
+   return row;
+  }));
+ }
+ query.addEventListener('input',renderMethods);
+ renderMethods();
  form.addEventListener('input',()=>result.replaceChildren());
  form.addEventListener('change',()=>result.replaceChildren());
  form.addEventListener('submit',event=>{
@@ -48,29 +71,16 @@
   result.replaceChildren();
   try{
    const inputs=Object.fromEntries(modes[mode.value].fields.map(key=>[key,byId(`calc-${key}`).value]));
-   const answer=solve(mode.value,{...inputs,volumeUnit:volumeUnit.value});
+   const answer=solve(mode.value,{...inputs,volumeUnit:volumeUnit.value,gasPUnit:byId('calc-gasP-unit').value,gasTUnit:byId('calc-gasT-unit').value});
    const lines=[`Formel: ${answer.law}`,...answer.steps];
    const finalLine=`Resultat: ${answer.text}`;
    const steps=document.createElement('ol');
    for(const line of lines) steps.append(element('li',line));
-   const button=element('button','Kopiér mellemregning','tool-action');
-   button.type='button';
-   const status=element('span','','hint');
-   status.setAttribute('role','status');
    const plainText=[modes[mode.value].label,...lines,finalLine,answer.source].filter(Boolean).join('\n');
-   button.addEventListener('click',async()=>{
-    status.textContent='';
-    try{
-     await copyText(plainText);
-     status.textContent='Mellemregning kopieret.';
-    }catch{
-     status.textContent='Kunne ikke kopiere automatisk. Markér teksten og kopiér den manuelt.';
-    }
-   });
-   const actions=element('div','','calc-copy');
-   actions.append(button,status);
-   result.append(steps,element('h3',finalLine),element('p',answer.source,'hint'),
-    element('p','Tilpas selv antal betydende cifre til din opgave.','hint'),actions);
+   const actions=window.KemiClipboard.action('Kopiér mellemregning',plainText,'Mellemregning kopieret.');
+   result.append(steps,element('h3',finalLine),element('p',answer.source,'hint'));
+   if(mode.value!=='atom-particles') result.append(element('p','Tilpas selv antal betydende cifre til din opgave.','hint'));
+   result.append(actions);
   }catch(error){result.append(element('p',error.message,'tool-error'));}
  });
  sync();
